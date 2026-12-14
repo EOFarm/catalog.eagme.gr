@@ -1,12 +1,9 @@
 
 # GeoNetwork
-GEONETWORK_IMAGE=geonetwork:4.4.13
+GEONETWORK_IMAGE=geonetwork-el:4.4.13
 
 # Elasticsearch
 ELASTICSEARCH_IMAGE=elasticsearch:8.19.13
-
-# GeoNetwork persistent data
-GEONETWORK_DATA=/var/lib/geonetwork/data
 
 # PostgreSQL remote server
 GEONETWORK_DB_HOST=postgres.example.org
