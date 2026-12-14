@@ -1,3 +1,4 @@
+
 services:
 
   elasticsearch:
@@ -8,15 +9,28 @@ services:
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
-      ES_JAVA_OPTS: "-Xms2g -Xmx2g"
+      xpack.security.enrollment.enabled: "false"
+      ES_JAVA_OPTS: "-Xms${ES_HEAP_SIZE} -Xmx${ES_HEAP_SIZE}"
 
     volumes:
       - ./elasticsearch/data:/usr/share/elasticsearch/data
 
-    networks:
-      - geonetwork
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
 
-    # No public Elasticsearch port required.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://localhost:9200/ >/dev/null || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+    networks:
+      - geonetwork-backend
 
   geonetwork:
     image: ${GEONETWORK_IMAGE}
@@ -24,33 +38,54 @@ services:
     restart: unless-stopped
 
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
 
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${GEONETWORK_HTTP_PORT}:8080"
 
     environment:
 
+      TZ: Europe/Athens
+
+      WEBAPP_CONTEXT_PATH: /geonetwork
+
+      # Elasticsearch configuration
       GN_CONFIG_PROPERTIES: >-
         -Dgeonetwork.dir=/catalogue-data
+        -Dgeonetwork.formatter.dir=/catalogue-data/data/formatter
+        -Dgeonetwork.schema.dir=/opt/geonetwork/WEB-INF/data/config/schema_plugins
+        -Dgeonetwork.indexConfig.dir=/opt/geonetwork/WEB-INF/data/config/index
+        -Dgeonetwork.schemapublication.dir=/catalogue-data/data/resources/schemapublication
+        -Dgeonetwork.htmlcache.dir=/catalogue-data/data/resources/htmlcache
         -Des.host=elasticsearch
         -Des.protocol=http
         -Des.port=9200
         -Des.url=http://elasticsearch:9200
 
-      geonetwork.db.type: postgres-postgis-hikari
-      jdbc.host: ${POSTGRES_HOST}
-      jdbc.port: ${POSTGRES_PORT}
-      jdbc.database: ${POSTGRES_DB}
-      jdbc.username: ${POSTGRES_USER}
-      jdbc.password: ${POSTGRES_PASSWORD}
+      # PostgreSQL configuration
+      GEONETWORK_DB_TYPE: ${GEONETWORK_DB_TYPE}
+      GEONETWORK_DB_HOST: ${GEONETWORK_DB_HOST}
+      GEONETWORK_DB_PORT: ${GEONETWORK_DB_PORT}
+      GEONETWORK_DB_NAME: ${GEONETWORK_DB_NAME}
+      GEONETWORK_DB_USERNAME: ${GEONETWORK_DB_USERNAME}
+      GEONETWORK_DB_PASSWORD: ${GEONETWORK_DB_PASSWORD}
 
     volumes:
       - ${GEONETWORK_DATA}:/catalogue-data
 
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://localhost:8080/geonetwork/srv/eng/catalog.search >/dev/null || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+
     networks:
-      - geonetwork
+      - geonetwork-backend
 
 networks:
-  geonetwork:
+  geonetwork-backend:
     driver: bridge

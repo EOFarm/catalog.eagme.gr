@@ -1,15 +1,25 @@
+
 # GeoNetwork
-GEONETWORK_IMAGE=geonetwork:4.4
+GEONETWORK_IMAGE=geonetwork:4.4.13
 
 # Elasticsearch
-ELASTICSEARCH_IMAGE=elasticsearch:7.17.15
+ELASTICSEARCH_IMAGE=elasticsearch:8.19.13
 
-# Existing PostgreSQL
-POSTGRES_HOST=postgres
-POSTGRES_PORT=5432
-POSTGRES_DB=geonetwork
-POSTGRES_USER=geonetwork
-POSTGRES_PASSWORD=CHANGE_THIS_PASSWORD
+# GeoNetwork persistent data
+GEONETWORK_DATA=/var/lib/geonetwork/data
 
-# GeoNetwork
-GEONETWORK_DATA=/srv/geonetwork/data
+# PostgreSQL remote server
+GEONETWORK_DB_HOST=postgres.example.org
+GEONETWORK_DB_PORT=5432
+GEONETWORK_DB_NAME=geonetwork
+GEONETWORK_DB_USERNAME=geonetwork
+GEONETWORK_DB_PASSWORD=CHANGE_TO_A_LONG_RANDOM_PASSWORD
+
+# Use postgres-postgis if PostGIS is installed
+GEONETWORK_DB_TYPE=postgres-postgis
+
+# Elasticsearch JVM heap
+ES_HEAP_SIZE=4g
+
+# Local application binding
+GEONETWORK_HTTP_PORT=8080
