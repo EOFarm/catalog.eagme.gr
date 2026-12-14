@@ -1,0 +1,15 @@
+# GeoNetwork
+GEONETWORK_IMAGE=geonetwork:4.4
+
+# Elasticsearch
+ELASTICSEARCH_IMAGE=elasticsearch:7.17.15
+
+# Existing PostgreSQL
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=geonetwork
+POSTGRES_USER=geonetwork
+POSTGRES_PASSWORD=CHANGE_THIS_PASSWORD
+
+# GeoNetwork
+GEONETWORK_DATA=/srv/geonetwork/data

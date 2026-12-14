@@ -1,0 +1,56 @@
+services:
+
+  elasticsearch:
+    image: ${ELASTICSEARCH_IMAGE}
+    container_name: geonetwork-es
+    restart: unless-stopped
+
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms2g -Xmx2g"
+
+    volumes:
+      - ./elasticsearch/data:/usr/share/elasticsearch/data
+
+    networks:
+      - geonetwork
+
+    # No public Elasticsearch port required.
+
+  geonetwork:
+    image: ${GEONETWORK_IMAGE}
+    container_name: geonetwork
+    restart: unless-stopped
+
+    depends_on:
+      - elasticsearch
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+
+      GN_CONFIG_PROPERTIES: >-
+        -Dgeonetwork.dir=/catalogue-data
+        -Des.host=elasticsearch
+        -Des.protocol=http
+        -Des.port=9200
+        -Des.url=http://elasticsearch:9200
+
+      geonetwork.db.type: postgres-postgis-hikari
+      jdbc.host: ${POSTGRES_HOST}
+      jdbc.port: ${POSTGRES_PORT}
+      jdbc.database: ${POSTGRES_DB}
+      jdbc.username: ${POSTGRES_USER}
+      jdbc.password: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - ${GEONETWORK_DATA}:/catalogue-data
+
+    networks:
+      - geonetwork
+
+networks:
+  geonetwork:
+    driver: bridge
